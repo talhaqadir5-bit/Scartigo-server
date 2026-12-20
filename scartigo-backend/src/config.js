@@ -42,9 +42,14 @@ export const config = {
   databaseUrl: process.env.DATABASE_URL || 'postgres://postgres:devpass@127.0.0.1:5432/scartigo',
   databaseSsl: process.env.DATABASE_SSL === 'true',
   dbPoolMax: Number(process.env.DB_POOL_MAX || 20),
-  // Admin dashboard (browser) origin: CORS + CSRF origin check for cookie endpoints
-  // on Render the dashboard is served by this same service, so its public URL is the dashboard's origin
-  adminOrigin: process.env.ADMIN_ORIGIN || process.env.CLIENT_ORIGIN || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173',
+  // Admin dashboard (browser) origins: CORS + CSRF origin check for cookie endpoints.
+  // ADMIN_ORIGIN may list several, comma-separated (e.g. the Vercel site). On Render the dashboard is also
+  // served by this same service, so its public URL (RENDER_EXTERNAL_URL) is always allowed too.
+  adminOrigins: [...new Set([
+    ...list(process.env.ADMIN_ORIGIN || process.env.CLIENT_ORIGIN),
+    ...list(process.env.RENDER_EXTERNAL_URL),
+  ].map((o) => o.replace(/\/+$/, '')))].concat(
+    process.env.ADMIN_ORIGIN || process.env.CLIENT_ORIGIN || process.env.RENDER_EXTERNAL_URL ? [] : ['http://localhost:5173']),
   // Extra browser origins allowed to call the mobile API (Expo web / dev). Native apps send no Origin.
   appOrigins: list(process.env.APP_ORIGINS || (prod ? '' : 'http://localhost:8081,http://localhost:19006')),
   serveAdminClient: process.env.SERVE_ADMIN_CLIENT ? process.env.SERVE_ADMIN_CLIENT === 'true' : prod,

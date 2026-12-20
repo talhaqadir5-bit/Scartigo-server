@@ -20,7 +20,7 @@ import { permissionsFor } from '../../rbac/permissions.js';
 const router = Router();
 authenticator.options = { window: 1 };
 const COOKIE = 'scg_rt';
-const csrf = csrfGuard(config.adminOrigin);
+const csrf = csrfGuard(config.adminOrigins);
 const GENERIC = 'Invalid email or password, or the account is temporarily locked.';
 
 const limiter = (limit) => rateLimit({

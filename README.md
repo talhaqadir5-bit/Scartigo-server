@@ -43,6 +43,22 @@ The server creates all tables and loads the 1,737 products by itself on its firs
 
 Every push to the repository's main branch redeploys automatically.
 
+## 2b. Admin dashboard on Vercel
+
+The dashboard is also deployed on Vercel. Vercel only hosts the website; every `/api/...` call is forwarded to
+Render by `scartigo-admin/client/vercel.json`, so the browser sees one site and the secure sign-in cookie works.
+
+1. Vercel → your project → **Settings → General**:
+   * **Root Directory**: `scartigo-admin/client` (if the project is connected to this repository)
+   * Framework Preset: **Vite**, Build Command `npm run build`, Output Directory `dist`
+2. If your Render service is not called `scartigo`, change `https://scartigo.onrender.com` in `vercel.json`.
+3. On Render → service → **Environment**, set `ADMIN_ORIGIN` to the Vercel address, for example
+   `https://scartigo-admin.vercel.app` (no slash at the end; separate several with commas, e.g. a custom domain).
+   Without it, sign-in on Vercel fails with "Blocked request.".
+4. Redeploy both. Open the Vercel address and sign in.
+
+No `VITE_...` variables are needed on Vercel.
+
 ## 3. Android app — Expo EAS (free)
 
 In the app project (`Frontend`):
@@ -71,8 +87,10 @@ In the app project (`Frontend`):
   A paid Render instance ($7/month, change `plan: free` to `plan: starter`) stays on.
 * **Background jobs only run while it's awake**: recommendation retraining and releasing stock held by
   abandoned payments.
-* **No email**: Render's free plan blocks the email ports, so password-reset codes aren't emailed (they
-  appear in Render's logs). A paid instance with an email service (`SMTP_URL`) fixes this.
+* **Email**: password-reset codes are only delivered when `SMTP_URL` is set. Without it, "Forgot password"
+  in the app cannot work: the server logs a warning, not the code. Render's free plan blocks the usual email
+  ports (25, 465, 587); email providers such as Brevo or Mailgun also accept port 2525, e.g.
+  `SMTP_URL=smtp://USER:PASSWORD@smtp-relay.brevo.com:2525`. Send yourself a reset code to confirm it works.
 * **Test payments only**: `PAYMENT_PROVIDER=sandbox` takes no real money. For real card payments see
   "Stripe (live card payments)" in `scartigo-backend/README.md`.
 * **Neon free plan**: 1 GB of storage, which fits Scartigo comfortably.
@@ -80,8 +98,8 @@ In the app project (`Frontend`):
 
 ## Updating
 
-This repository is a deploy copy of `scartigo-backend/` and `scartigo-admin/client/`. After changing either
-of those, copy the changes here, commit and push; Render redeploys.
+This repository is the only copy of the backend and the admin dashboard: change them here, commit and push.
+Render (API) and Vercel (dashboard) both redeploy automatically.
 
 ## Checking after the first deploy
 

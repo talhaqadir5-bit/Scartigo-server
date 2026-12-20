@@ -73,7 +73,7 @@ export function buildApp() {
   // ======================= Admin dashboard API: /api (unchanged contract) =======================
   const admin = express.Router();
   admin.use(cors({
-    origin: config.adminOrigin, credentials: true,
+    origin: config.adminOrigins, credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'], allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'], maxAge: 600,
   }));
   admin.use(express.json({ limit: '100kb' }));

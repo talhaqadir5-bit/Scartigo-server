@@ -38,11 +38,12 @@ export const requirePerm = (...perms) => async (req, _res, next) => {
 };
 
 // CSRF defence for the cookie-authenticated endpoints (refresh / logout)
-export function csrfGuard(allowedOrigin) {
+export function csrfGuard(allowedOrigins) {
+  const allowed = [].concat(allowedOrigins);
   return (req, _res, next) => {
     if (req.get('x-requested-with') !== 'scartigo-admin') return next(new HttpError(403, 'Blocked request.'));
     const origin = req.get('origin');
-    if (origin && origin !== allowedOrigin) return next(new HttpError(403, 'Blocked request.'));
+    if (origin && !allowed.includes(origin)) return next(new HttpError(403, 'Blocked request.'));
     next();
   };
 }
